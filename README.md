@@ -31,9 +31,19 @@ Você não precisa "clonar" um repositório, pois os arquivos estão com você. 
 ### 1. Estrutura de Pastas
 
 Para que o Flask e o Docker funcionem corretamente, seus arquivos **devem** estar organizados nesta estrutura:
-
-seu-projeto/ ├── static/ │ └── style.css ├── templates/ │ ├── index.html │ └── result.html ├── app.py ├── estimator.py ├── Dockerfile ├── requirements.txt └── README.md (Este arquivo)
-
+```
+seu-projeto/ 
+├── static/ 
+│ └── style.css 
+├── templates/ 
+│ ├── index.html 
+│ └── result.html 
+├── app.py 
+├── estimator.py 
+├── Dockerfile 
+├── requirements.txt 
+└── README.md (Este arquivo)
+```
 
 **Por quê?**
 
