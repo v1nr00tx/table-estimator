@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Oracle Table Estimator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .error-box {
+            background-color: #5c2c34;
+            color: #f7a8b8;
+            border: 1px solid #e57373;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Oracle Table Estimator</h1>
+
+        {% if error_messages %}
+            <div class="error-box">
+                {% for message in error_messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form action="/analisar" method="post" enctype="multipart/form-data">
+            <label>🧱 Cole o DDL da Tabela (opcional)</label>
+            <textarea name="ddl_text" rows="8" placeholder="Cole aqui o CREATE TABLE ..."></textarea>
+
+            <label>📁 Ou envie o arquivo DDL (.sql)</label>
+            <input type="file" name="ddl_file" accept=".sql">
+
+            <label>📈 Inserts por dia</label>
+            <input type="number" name="inserts" value="10000" required>
+
+            <label>📅 Retenção (dias)</label>
+            <input type="number" name="retencao" value="365" required>
+
+            <label>⚙️ Fator de índice</label>
+            <input type="text" name="fator" value="1.2" required>
+
+            <label>🗜️ Compressão</label>
+            <input type="text" name="compressao" value="0.7" required>
+
+            <button type="submit">Gerar Estimativa</button>
+        </form>
+
+        <details style="margin-top:20px;">
+            <summary><b>ℹ️ Entenda os parâmetros</b></summary>
+            <div style="margin-top:10px; text-align:left; font-size:14px;">
+                <p><b>📈 Inserts por dia:</b> quantidade média de registros inseridos diariamente.</p>
+                <p><b>📅 Retenção (dias):</b> tempo que os dados permanecem antes de serem expurgados. Use <b>0</b> se não houver expurgo.</p>
+                <p><b>⚙️ Fator de índice:</b> representa o espaço extra ocupado por índices e metadados.<br>
+                • Sem índices complexos → <b>1.0</b><br>
+                • Índices leves (PK, 1–2 índices) → <b>1.2</b><br>
+                • Muitos índices e constraints → <b>1.5 – 2.0</b></p>
+                <p><b>🗜️ Compressão:</b> fator de redução de espaço em disco após compressão.<br>
+                • Sem compressão → <b>1.0</b><br>
+                • Compressão OLTP → <b>0.7</b><br>
+                • Compressão alta → <b>0.3 – 0.5</b></p>
+                <p>⚠️ Não é permitido colar o DDL e enviar um arquivo ao mesmo tempo — escolha apenas uma opção.</p>
+            </div>
+        </details>
+    </div>
+</body>
+</html>

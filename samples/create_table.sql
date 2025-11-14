@@ -1,0 +1,60 @@
+-- =============================================================
+-- Script: CREATE TABLE TB_CLIENTE_TRANSACAO
+-- Objetivo: Exemplo de tabela Oracle completa para teste do estimador
+-- =============================================================
+
+-- Sequence para geração da PK
+CREATE SEQUENCE SEQ_CLIENTE_TRANSACAO
+  START WITH 1
+  INCREMENT BY 1
+  NOCACHE
+  NOCYCLE;
+
+-- Criação da tabela principal
+CREATE TABLE TB_CLIENTE_TRANSACAO (
+    ID_TRANSACAO       NUMBER PRIMARY KEY,
+    ID_CLIENTE         NUMBER NOT NULL,
+    NM_CLIENTE         VARCHAR2(255 CHAR) NOT NULL,
+    CPF_CNPJ           VARCHAR2(20 CHAR),
+    EMAIL              VARCHAR2(255 CHAR),
+    DT_TRANSACAO       DATE DEFAULT SYSDATE NOT NULL,
+    VL_TOTAL           NUMBER(15,2),
+    STATUS_TRANSACAO   VARCHAR2(30 CHAR),
+    OBSERVACAO         CLOB,
+    ANEXO_DOC          BLOB,
+    USUARIO_CRIACAO    VARCHAR2(100 CHAR),
+    DT_CRIACAO         TIMESTAMP DEFAULT SYSTIMESTAMP,
+    USUARIO_ATUALIZACAO VARCHAR2(100 CHAR),
+    DT_ATUALIZACAO     TIMESTAMP
+);
+
+-- Índices adicionais
+CREATE INDEX IDX_TRANSACAO_CLIENTE
+  ON TB_CLIENTE_TRANSACAO (ID_CLIENTE);
+
+CREATE INDEX IDX_TRANSACAO_STATUS
+  ON TB_CLIENTE_TRANSACAO (STATUS_TRANSACAO);
+
+-- Trigger para preencher a PK automaticamente
+CREATE OR REPLACE TRIGGER TRG_CLIENTE_TRANSACAO_BI
+BEFORE INSERT ON TB_CLIENTE_TRANSACAO
+FOR EACH ROW
+BEGIN
+    IF :NEW.ID_TRANSACAO IS NULL THEN
+        SELECT SEQ_CLIENTE_TRANSACAO.NEXTVAL INTO :NEW.ID_TRANSACAO FROM DUAL;
+    END IF;
+END;
+/
+
+-- Constraint de integridade referencial (exemplo)
+ALTER TABLE TB_CLIENTE_TRANSACAO
+ADD CONSTRAINT FK_CLIENTE_TRANSACAO_CLIENTE
+FOREIGN KEY (ID_CLIENTE)
+REFERENCES TB_CLIENTE (ID_CLIENTE);
+
+-- Comentários de documentação
+COMMENT ON TABLE TB_CLIENTE_TRANSACAO IS 'Tabela de transações de clientes com registro de valor, status e anexos';
+COMMENT ON COLUMN TB_CLIENTE_TRANSACAO.ID_TRANSACAO IS 'Identificador único da transação';
+COMMENT ON COLUMN TB_CLIENTE_TRANSACAO.NM_CLIENTE IS 'Nome completo do cliente';
+COMMENT ON COLUMN TB_CLIENTE_TRANSACAO.OBSERVACAO IS 'Campo de texto livre para observações da transação';
+COMMENT ON COLUMN TB_CLIENTE_TRANSACAO.ANEXO_DOC IS 'Anexo do documento em formato binário';
